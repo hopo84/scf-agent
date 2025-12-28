@@ -7,16 +7,45 @@
 - ✅ 监听 `0.0.0.0:9000` 端口
 - ✅ 使用gunicorn确保快速启动（30秒内）
 - ✅ 符合SCF镜像部署规范
-- ✅ 提供健康检查和基础API接口
+- ✅ 提供丰富的API接口（15+个接口）
+- ✅ 支持JSON、表单、文件上传等多种数据格式
+- ✅ 完善的日志和错误处理
+- ✅ 提供完整的测试脚本和文档
+
+## 快速开始
+
+```bash
+# 1. 构建Docker镜像
+docker build -t scf-http-server:latest .
+
+# 2. 运行容器
+docker run -d -p 9000:9000 scf-http-server:latest
+
+# 3. 测试接口
+curl http://localhost:9000/health
+
+# 4. 运行完整测试
+chmod +x test_api.sh && ./test_api.sh
+```
+
+📖 详细说明请查看 [快速开始指南](QUICKSTART.md) | [API文档](API.md)
 
 ## 项目结构
 
 ```
 .
-├── app.py              # Flask应用主文件
-├── requirements.txt    # Python依赖
-├── Dockerfile         # Docker镜像构建文件
-└── README.md          # 说明文档
+├── app.py                      # Flask应用主文件（包含丰富的API接口）
+├── requirements.txt            # Python依赖
+├── Dockerfile                  # Docker镜像构建文件
+├── README.md                   # 项目说明文档
+├── QUICKSTART.md              # 快速开始指南
+├── API.md                      # API接口详细文档
+├── build.sh                    # 构建脚本
+├── test-build.sh              # 构建测试脚本
+├── test_api.sh                # API接口测试脚本
+├── setup-docker-mirror.sh     # Docker镜像加速器配置脚本
+├── .dockerignore              # Docker构建忽略文件
+└── .gitignore                 # Git忽略文件
 ```
 
 ## 本地测试
@@ -195,9 +224,44 @@ tccli scf CreateFunction \
 
 ## API接口说明
 
-- `GET /` - 根路径，返回欢迎信息
+本项目提供了丰富的API接口，方便测试和使用：
+
+### 基础接口
+- `GET /` - 服务信息，返回版本和可用接口列表
 - `GET /health` - 健康检查接口
-- `POST /echo` - 回显接口，用于测试POST请求
+- `GET /info` - 服务详细信息（Python版本、平台、进程ID等）
+
+### 调试接口
+- `GET|POST|PUT|DELETE /echo` - 回显接口，返回完整的请求信息
+- `GET /headers` - 查看请求头信息
+- `GET /env?filter=xxx` - 查看环境变量（敏感信息已隐藏）
+- `GET /time` - 获取服务器时间（多种格式）
+- `GET /system` - 获取系统和进程信息
+
+### 数据处理接口
+- `POST /json` - 处理JSON格式的POST请求
+- `POST /form` - 处理表单格式的POST请求
+- `POST /upload` - 文件上传接口
+
+### 测试接口
+- `GET /error/<code>` - 测试错误响应（如 /error/404, /error/500）
+- `GET /sleep/<seconds>` - 测试延迟响应（1-10秒）
+
+### 快速测试
+
+```bash
+# 启动服务后运行测试脚本
+chmod +x test_api.sh
+./test_api.sh
+
+# 查看详细响应
+VERBOSE=1 ./test_api.sh
+
+# 测试云函数地址
+BASE_URL=https://your-scf-url ./test_api.sh
+```
+
+详细的API文档请查看 [API.md](API.md)
 
 ## 常见问题
 
